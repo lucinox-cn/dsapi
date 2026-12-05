@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>DSapi</title>
+  <link rel="stylesheet" href="/css/app.css" />
+  <link rel="stylesheet" href="/css/motion.css" />
+</head>
+<body>
+  <div id="app">
+    <section id="login-view" class="panel center">
+      <h1>DSapi</h1>
+      <form id="login-form" class="login-form">
+        <label class="login-label">用户名
+          <input id="login-username" autocomplete="username" required placeholder="请输入用户名" />
+        </label>
+        <label class="login-label">密码
+          <input id="login-password" type="password" autocomplete="current-password" required placeholder="请输入密码" />
+        </label>
+        <button type="submit" id="btn-login">登录</button>
+        <p id="login-error" class="error"></p>
+      </form>
+    </section>
+
+    <section id="main-view" class="hidden">
+      <header class="topbar">
+        <strong>DSapi</strong>
+        <span id="user-meta" class="muted"></span>
+        <nav>
+          <button data-tab="chat" class="tab active">聊天</button>
+          <button data-tab="keys" class="tab">API Key</button>
+          <button data-tab="users" class="tab admin-only">用户</button>
+          <button data-tab="password" class="tab" id="tab-btn-password">修改密码</button>
+          <button data-tab="config" class="tab super-only">配置</button>
+          <button data-tab="deepseek" class="tab super-only">接口设置</button>
+          <button id="btn-logout">退出</button>
+        </nav>
+      </header>
+
+      <main>
+        <div id="tab-chat" class="tab-panel">
+          <aside>
+            <button id="btn-new-chat">新对话</button>
+            <ul id="conv-list"></ul>
+          </aside>
+          <section class="chat-area">
+            <div class="switches">
+              <label><input type="checkbox" id="sw-think" /> 深度思考</label>
+              <label><input type="checkbox" id="sw-search" /> 智能搜索</label>
+            </div>
+            <div id="msg-list" class="msg-list"></div>
+            <form id="chat-form" class="composer">
+              <textarea id="chat-input" rows="3" placeholder="输入消息..."></textarea>
+              <button type="submit" id="btn-send">发送</button>
+            </form>
+          </section>
+        </div>
+
+        <div id="tab-keys" class="tab-panel hidden">
+          <form id="key-form" class="inline-form">
+            <input id="key-name" placeholder="备注名（必填）" required maxlength="64" />
+            <input id="key-owner" class="admin-only" placeholder="归属用户ID(可选)" />
+            <button type="submit">创建 Key</button>
+          </form>
+          <p id="key-once" class="warn"></p>
+          <table id="key-table"><thead><tr><th>ID</th><th>备注</th><th>掩码</th><th>操作</th></tr></thead><tbody></tbody></table>
+        </div>
+
+        <div id="tab-users" class="tab-panel hidden">
+          <form id="user-form" class="inline-form super-only">
+            <input id="u-name" placeholder="用户名≥4" required />
+            <input id="u-pass" placeholder="密码" required />
+            <input id="u-phone" placeholder="手机号11位" required />
+            <button type="submit">创建用户</button>
+          </form>
+          <table id="user-table"><thead><tr><th>ID</th><th>用户名</th><th>手机</th><th>角色</th><th>余额</th><th>操作</th></tr></thead><tbody></tbody></table>
+        </div>
+
+        <div id="tab-password" class="tab-panel hidden">
+          <section class="pwd-page">
+            <h2 id="pwd-page-title">修改密码</h2>
+            <p class="pwd-desc" id="pwd-page-desc">请设置新密码（至少 4 位）</p>
+            <input type="hidden" id="pwd-target-id" />
+            <form id="pwd-form" class="pwd-form">
+              <label id="pwd-old-wrap" class="pwd-label">原密码
+                <input id="pwd-old" type="password" autocomplete="current-password" />
+              </label>
+              <label class="pwd-label">新密码
+                <input id="pwd-new" type="password" autocomplete="new-password" required minlength="4" />
+              </label>
+              <label class="pwd-label">确认新密码
+                <input id="pwd-new2" type="password" autocomplete="new-password" required minlength="4" />
+              </label>
+              <div class="inline-form">
+                <button type="submit" id="pwd-save">保存</button>
+                <button type="button" id="pwd-cancel" class="tab">返回</button>
+              </div>
+              <p id="pwd-error" class="error"></p>
+            </form>
+          </section>
+        </div>
+
+        <div id="tab-config" class="tab-panel hidden">
+          <form id="config-form" class="inline-form">
+            <label>单价 <input id="cfg-price" type="number" step="0.01" min="0" /></label>
+            <label>赠送余额 <input id="cfg-gift" type="number" step="0.01" min="0" /></label>
+            <button type="submit">保存</button>
+          </form>
+        </div>
+
+        <div id="tab-deepseek" class="tab-panel hidden">
+          <p id="ds-status-wrap"><span id="ds-status" class="status-pill bad">检测中</span></p>
+          <p id="ds-status-detail" class="muted"></p>
+
+          <div class="scheme-box">
+            <h3>浏览器调试</h3>
+            <p class="muted">显示/隐藏 Playwright 窗口，便于对照 DeepSeek 页面状态。</p>
+            <p id="browser-vis-status" class="pwd-desc">当前：未知</p>
+            <div class="inline-form">
+              <button type="button" id="btn-browser-show">显示浏览器</button>
+              <button type="button" id="btn-browser-hide" class="tab">隐藏浏览器</button>
+            </div>
+          </div>
+
+          <div class="scheme-box">
+            <h3>历史对话管理</h3>
+            <p class="muted">一键逻辑清空<strong>所有用户</strong>在本系统的会话、消息记录（不可恢复）。不影响登录态与 API Key。</p>
+            <div class="inline-form">
+              <button type="button" id="btn-clear-all-history" class="danger-btn">一键清空所有人的历史对话</button>
+            </div>
+          </div>
+
+          <div class="scheme-box">
+            <h3>方案1：隐性登录（有头浏览器）</h3>
+            <p class="muted">自动切换密码登录并填写账号；若出现人机验证，请在弹出的 Chromium 窗口内完成。</p>
+            <form id="ds1-form" class="inline-form">
+              <input id="ds-account" placeholder="邮箱/手机号" />
+              <input id="ds-password" type="password" placeholder="密码" />
+              <button type="submit" id="btn-ds1">开始登录</button>
+              <button type="button" id="btn-ds1-wait" class="hidden">我已完成验证</button>
+            </form>
+            <p id="ds1-hint" class="muted"></p>
+          </div>
+
+          <div class="scheme-box">
+            <h3>方案2：显性登录（推荐，无需 Cookie）</h3>
+            <div class="scheme-steps">
+              <div class="step" id="s2-step1"><strong>1</strong><div>打开登录窗口</div></div>
+              <div class="step" id="s2-step2"><strong>2</strong><div>在窗口内登录</div></div>
+              <div class="step" id="s2-step3"><strong>3</strong><div>点「我已登录」</div></div>
+            </div>
+            <div class="inline-form">
+              <button type="button" id="btn-ds2-start">打开登录窗口</button>
+              <button type="button" id="btn-ds2-confirm" disabled>我已登录</button>
+            </div>
+            <p id="ds2-hint" class="muted">有桌面时：弹窗登录即可。无 GUI Linux：优先用下方「导入 deepseek-storage.json」（从本机 Windows 登录成功后复制文件全文粘贴）；Cookie JSON 仅作兜底。</p>
+
+            <details class="advanced-box" open>
+              <summary>导入 deepseek-storage.json（推荐用于无 GUI Linux）</summary>
+              <p class="muted">在 Windows 本机用方案2登录成功后，打开项目目录 <code>data/deepseek-storage.json</code>，复制全文粘贴到下方（不要上传文件）。</p>
+              <textarea id="ds2-storage" rows="6" placeholder='{"cookies":[...],"origins":[...]}'></textarea>
+              <button type="button" id="btn-ds2-storage">导入并恢复登录</button>
+            </details>
+
+            <details class="advanced-box">
+              <summary>高级：手动粘贴 Cookie JSON（一般不需要，易缺 localStorage）</summary>
+              <textarea id="ds2-payload" rows="5" placeholder='[{"name":"...","value":"...","domain":".deepseek.com","path":"/"}]'></textarea>
+              <button type="button" id="btn-ds2-advanced">保存 JSON</button>
+            </details>
+          </div>
+
+          <div class="scheme-box">
+            <h3>最近登录诊断</h3>
+            <button type="button" id="btn-ds-diag">刷新诊断</button>
+            <table id="ds-diag-table">
+              <thead><tr><th>时间</th><th>方案</th><th>阶段</th><th>结果</th><th>说明</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </section>
+  </div>
+  <script src="/js/ui-feedback.js?v=storage-import-1"></script>
+  <script src="/js/app.js?v=storage-import-1"></script>
+</body>
+</html>

@@ -1,0 +1,45 @@
+server:
+  port: 10001
+
+spring:
+  application:
+    name: dsapi
+  datasource:
+    url: jdbc:mysql://ip:port/dsapi?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
+    username: root
+    password: passwd
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      maximum-pool-size: 10
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.community.dialect.MySQL57Dialect
+        format_sql: true
+  sql:
+    init:
+      mode: never
+
+dsapi:
+  data-dir: data
+  deepseek:
+    sign-in-url: https://chat.deepseek.com/sign_in
+    chat-url: https://chat.deepseek.com/
+    # 无 GUI Linux 请保持 true；弹窗登录需 false + DISPLAY/Xvfb
+    headless: false
+    timeout-ms: 90000
+    chat-headless-after-login: true
+    reply-capture-mode: network_then_dom
+    storage-state-path: data/deepseek-storage.json
+    stream-delta-enabled: false
+  default-admin:
+    username: admin
+    password: "123456"
+    phone: "10000000000"
+
+logging:
+  level:
+    com.dsapi: INFO
